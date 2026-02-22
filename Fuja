@@ -1,0 +1,59 @@
+-- FUJA DO TSUNAMI (BRANROT) - DUPLICAR V10 NÃO VISUAL (SEM DONO)
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- ===== CONFIG =====
+local USAR_KEY = true
+local KEY_CORRETA = "DIVINO999"
+
+local ITEM_ESPECIFICO = "" -- "" = todos | exemplo: "Sword"
+local LOOP = false -- true = duplica em loop
+local TEMPO_LOOP = 3 -- segundos
+
+local LIMITE_CLONES = 20
+-- ==================
+
+-- CHECAR KEY
+if USAR_KEY then
+    local key = tostring(getgenv().KEY or "")
+    if key ~= KEY_CORRETA then
+        warn("Key incorreta.")
+        return
+    end
+end
+
+local function duplicar()
+    local backpack = player:WaitForChild("Backpack")
+    local char = player.Character or player.CharacterAdded:Wait()
+    local count = 0
+
+    local function processar(container)
+        for _, tool in ipairs(container:GetChildren()) do
+            if tool:IsA("Tool") then
+                if ITEM_ESPECIFICO == "" or tool.Name == ITEM_ESPECIFICO then
+                    if count >= LIMITE_CLONES then return end
+                    pcall(function()
+                        local clone = tool:Clone()
+                        clone.Parent = backpack
+                        count += 1
+                    end)
+                end
+            end
+        end
+    end
+
+    processar(backpack)
+    processar(char)
+end
+
+task.wait(2)
+
+if LOOP then
+    while true do
+        duplicar()
+        task.wait(TEMPO_LOOP)
+    end
+else
+    duplicar()
+end
